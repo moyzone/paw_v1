@@ -1,9 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Mail, Phone, MessageCircle } from "lucide-react";
+import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
 import { useState } from "react";
 import { submitToGoogleSheets } from "../utils/submitToGoogleSheets";
+import { BUSINESS_INFO } from "@/lib/businessInfo";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -92,8 +93,19 @@ export default function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold mb-1">Phone</h3>
-                  <p className="text-secondary">+91-9181030800</p>
-                  <p className="text-secondary text-sm">Mon-Fri, 9 AM - 6 PM EST</p>
+                  <p className="text-secondary">{BUSINESS_INFO.phone}</p>
+                  <p className="text-secondary text-sm">{BUSINESS_INFO.supportHours}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-accent rounded-full flex-shrink-0">
+                  <MapPin className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-1">Business Address</h3>
+                  <p className="text-secondary">{BUSINESS_INFO.legalEntityName}</p>
+                  <p className="text-secondary text-sm">{BUSINESS_INFO.operationalAddress}</p>
                 </div>
               </div>
 
@@ -103,9 +115,9 @@ export default function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold mb-1">WhatsApp</h3>
-                  <p className="text-secondary mb-3">Quick support & product inquiries</p>
+                  <p className="text-secondary mb-3">Quick support &amp; product inquiries</p>
                   <a
-                    href="https://wa.me/1800PAWCARE?text=Hello!%20I%20have%20a%20question%20about%20Pawthentic%20products."
+                    href={`https://wa.me/${BUSINESS_INFO.whatsappDigits}?text=Hello!%20I%20have%20a%20question%20about%20Pawthentic%20products.`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 bg-accent hover:opacity-90 text-white font-semibold px-4 py-2 rounded-full transition-transform transform hover:scale-105"

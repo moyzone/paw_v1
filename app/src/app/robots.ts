@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
         rules: {
             userAgent: '*',
             allow: '/',
-            disallow: '/private/',
+            disallow: ['/private/', '/admin/', '/account/', '/api/'],
         },
         sitemap: 'https://getpawthentic.com/sitemap.xml',
     }
