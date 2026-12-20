@@ -1,27 +1,33 @@
 /**
- * Product data for Pawthentic shampoos
- * Three variants for different pet care needs
+ * Seed product data for Pawthentic shampoos.
+ * Live catalog data (prices, stock, visibility) is stored in MySQL and managed via /admin/products.
  */
 
-export interface Product {
-  id: string;
+export interface SeedProduct {
+  slug: string;
+  sku: string;
   name: string;
-  category: "dog" | "cat";
+  category: "DOG" | "CAT";
   tagline: string;
   description: string;
   benefits: string[];
   ingredients: string[];
   image: string;
-  amazonUrl: string;
-  flipkartUrl: string;
-  featured?: boolean;
+  volume: string;
+  priceInr: number;
+  mrpInr: number;
+  stock: number;
+  featured: boolean;
+  isActive: boolean;
+  sortOrder: number;
 }
 
-export const products: Product[] = [
+export const seedProducts: SeedProduct[] = [
   {
-    id: "indie-dog-shampoo",
+    slug: "indie-dog-shampoo",
+    sku: "PAW-INDIE-200",
     name: "Indie Dog Shampoo",
-    category: "dog",
+    category: "DOG",
     tagline: "Indie-Specific Formula with Allantoin",
     description:
       "Specially formulated for Indian dog breeds, this gentle shampoo features allantoin to soothe and heal sensitive skin. Perfect for maintaining coat health and natural shine.",
@@ -40,14 +46,19 @@ export const products: Product[] = [
       "pH-balanced formula",
     ],
     image: "/images/pawthentic_indie_bottle.png",
-    amazonUrl: "https://www.amazon.in/dp/B0GZ49MC8S",
-    flipkartUrl: "#",
+    volume: "200 ml",
+    priceInr: 499,
+    mrpInr: 599,
+    stock: 50,
     featured: true,
+    isActive: true,
+    sortOrder: 1,
   },
   {
-    id: "advanced-dog-shampoo",
+    slug: "advanced-dog-shampoo",
+    sku: "PAW-ADV-200",
     name: "Advanced Dog Coat Shampoo",
-    category: "dog",
+    category: "DOG",
     tagline: "5-in-1 Formula: Clean, Detangle, Condition, Moisturize, Nourish",
     description:
       "Our premium 5-in-1 formula eliminates the need for multiple products. This advanced shampoo cleans, detangles, conditions, moisturizes, and nourishes your dog's coat in one wash.",
@@ -67,14 +78,19 @@ export const products: Product[] = [
       "Vitamin E",
     ],
     image: "/images/pawthentic_breed_bottle.png",
-    amazonUrl: "https://www.amazon.in/dp/B0GZ48RVVS",
-    flipkartUrl: "#",
+    volume: "200 ml",
+    priceInr: 549,
+    mrpInr: 649,
+    stock: 50,
     featured: true,
+    isActive: true,
+    sortOrder: 2,
   },
   {
-    id: "foaming-cat-shampoo",
-    category: "cat",
+    slug: "foaming-cat-shampoo",
+    sku: "PAW-CAT-200",
     name: "Foaming Cat Shampoo",
+    category: "CAT",
     tagline: "Feline-Specific, Cat Safe pH",
     description:
       "Specially formulated with cat-safe pH levels, this gentle foaming shampoo is perfect for feline friends. The natural foam makes washing easier while being completely safe for cats.",
@@ -95,20 +111,12 @@ export const products: Product[] = [
       "Hypoallergenic blend",
     ],
     image: "/images/pawthentic_cat_bottle.png",
-    amazonUrl: "https://www.amazon.in/dp/B0GZ46VM5T",
-    flipkartUrl: "#",
+    volume: "200 ml",
+    priceInr: 499,
+    mrpInr: 599,
+    stock: 50,
     featured: true,
+    isActive: true,
+    sortOrder: 3,
   },
 ];
-
-export const getProductById = (id: string): Product | undefined => {
-  return products.find((p) => p.id === id);
-};
-
-export const getFeaturedProducts = (): Product[] => {
-  return products.filter((p) => p.featured);
-};
-
-export const getProductsByCategory = (category: "dog" | "cat"): Product[] => {
-  return products.filter((p) => p.category === category);
-};

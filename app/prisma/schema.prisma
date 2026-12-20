@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Configured for local XAMPP/WAMP MySQL/MariaDB.
+  // To switch to PostgreSQL later, change provider to "postgresql" and update DATABASE_URL.
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum ProductCategory {
+  DOG
+  CAT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentTxStatus {
+  SUCCESS
+  FAILED
+  DUPLICATE
+  SIGNATURE_MISMATCH
+  REFUND_INITIATED
+  REFUNDED
+  REFUND_FAILED
+}
+
+enum PaymentTxSource {
+  CHECKOUT_CLIENT
+  VERIFY_API
+  WEBHOOK
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  phone         String?
+  passwordHash  String?
+  googleId      String?   @unique
+  avatarUrl     String?   @db.Text
+  role          Role      @default(CUSTOMER)
+  isActive      Boolean   @default(true)
+  emailVerified DateTime?
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions            Session[]
+  addresses           Address[]
+  passwordResetTokens PasswordResetToken[]
+  cartItems           CartItem[]
+  orders              Order[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent String?  @db.VarChar(512)
+  ipAddress String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String   @default("Home")
+  fullName  String
+  phone     String
+  line1     String
+  line2     String?
+  city      String
+  state     String
+  pincode   String
+  country   String   @default("India")
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Product {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  sku         String          @unique
+  name        String
+  category    ProductCategory @default(DOG)
+  tagline     String
+  description String          @db.Text
+  benefits    Json
+  ingredients Json
+  image       String
+  volume      String          @default("200 ml")
+  priceInr    Int
+  mrpInr      Int
+  stock       Int             @default(0)
+  featured    Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+
+  @@index([category])
+  @@index([isActive])
+  @@index([featured])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@index([productId])
+}
+
+model Order {
+  id                   String        @id @default(cuid())
+  orderNumber          String        @unique
+  userId               String?
+  user                 User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName         String
+  customerEmail        String
+  customerPhone        String
+  shippingFullName     String
+  shippingPhone        String
+  shippingLine1        String
+  shippingLine2        String?
+  shippingCity         String
+  shippingState        String
+  shippingPincode      String
+  shippingCountry      String        @default("India")
+  subtotalInr          Int
+  mrpTotalInr          Int
+  savingsInr           Int           @default(0)
+  shippingInr          Int           @default(0)
+  totalInr             Int
+  paymentStatus        PaymentStatus @default(PENDING)
+  orderStatus          OrderStatus   @default(PENDING_PAYMENT)
+  razorpayOrderId      String        @unique
+  razorpayPaymentId    String?       @unique
+  razorpaySignature    String?
+  paidAt               DateTime?
+  paymentFailureReason String?       @db.Text
+  hasDuplicateAlert    Boolean       @default(false)
+  duplicateNote        String?       @db.Text
+  courierName          String?
+  trackingNumber       String?
+  trackingUrl          String?
+  adminNotes           String?       @db.Text
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  items               OrderItem[]
+  paymentTransactions PaymentTransaction[]
+
+  @@index([userId])
+  @@index([paymentStatus])
+  @@index([orderStatus])
+  @@index([hasDuplicateAlert])
+  @@index([createdAt])
+}
+
+model PaymentTransaction {
+  id                String          @id @default(cuid())
+  orderId           String?
+  order             Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  razorpayOrderId   String
+  razorpayPaymentId String?
+  razorpayRefundId  String?
+  eventType         String
+  status            PaymentTxStatus
+  source            PaymentTxSource
+  amountPaise       Int             @default(0)
+  currency          String          @default("INR")
+  method            String?
+  bankOrVpa         String?
+  errorCode         String?
+  errorSource       String?
+  errorStep         String?
+  errorReason       String?
+  errorDescription  String?         @db.Text
+  isDuplicate       Boolean         @default(false)
+  rawPayload        Json?
+  createdAt         DateTime        @default(now())
+
+  @@index([orderId])
+  @@index([razorpayOrderId])
+  @@index([razorpayPaymentId])
+  @@index([razorpayRefundId])
+  @@index([status])
+  @@index([isDuplicate])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sku          String
+  name         String
+  volume       String
+  image        String
+  unitPriceInr Int
+  unitMrpInr   Int
+  quantity     Int
+  lineTotalInr Int
+
+  @@index([orderId])
+  @@index([productId])
+}

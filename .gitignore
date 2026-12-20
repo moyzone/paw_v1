@@ -1,0 +1,6 @@
+# Keep local secrets and credentials out of Git
+creds.md
+.env
+.env.*
+!.env.example
+node_modules/

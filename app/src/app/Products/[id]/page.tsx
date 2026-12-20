@@ -1,12 +1,22 @@
-import { products } from "@/data/products";
+import { getActiveProducts, getProductBySlug } from "@/lib/products";
 import ProductDetails from "./ProductDetails";
 
-export async function generateStaticParams() {
-  return products.map((product) => ({
-    id: product.id,
-  }));
+export const dynamic = "force-dynamic";
+
+interface PageProps {
+  params: Promise<{ id: string }>;
 }
 
-export default function Page() {
-  return <ProductDetails />;
+export default async function ProductDetailPage({ params }: PageProps) {
+  const { id } = await params;
+  const [product, allActive] = await Promise.all([
+    getProductBySlug(id),
+    getActiveProducts(),
+  ]);
+
+  const relatedProducts = product
+    ? allActive.filter((p) => p.id !== product.id).slice(0, 3)
+    : [];
+
+  return <ProductDetails product={product} relatedProducts={relatedProducts} />;
 }
